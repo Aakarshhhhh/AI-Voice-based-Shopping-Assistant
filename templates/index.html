@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛒 AI Shopping Assistant</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-shopping-bag"></i>
+                    <h1>AI Shopping Assistant</h1>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-outline" onclick="clearCart()">
+                        <i class="fas fa-trash"></i> Clear Cart
+                    </button>
+                    <div class="cart-badge" onclick="toggleCart()">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="badge" id="cart-count">0</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Team Members Section -->
+            <div class="team-section">
+                <div class="team-header">
+                    <h3><i class="fas fa-users"></i> Development Team</h3>
+                    <p>Meet the brilliant minds behind this project</p>
+                </div>
+                <div class="team-members">
+                    <div class="team-member">
+                        <div class="member-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="member-info">
+                            <h4>Aakarsh Sharma</h4>
+                        </div>
+                    </div>
+                    <div class="team-member">
+                        <div class="member-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="member-info">
+                            <h4>Devashish Bajaj</h4>
+                        </div>
+                    </div>
+                    <div class="team-member">
+                        <div class="member-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="member-info">
+                            <h4>Akankshya Panda</h4>
+                        </div>
+                    </div>
+                    <div class="team-member">
+                        <div class="member-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="member-info">
+                            <h4>Ishan Chadha</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Interface -->
+            <div class="chat-container">
+                <div class="chat-header">
+                    <h2><i class="fas fa-robot"></i> Voice Shopping Assistant</h2>
+                    <p>Speak or type your shopping commands naturally</p>
+                </div>
+
+                <div class="chat-messages" id="chat-messages">
+                    <div class="message assistant-message">
+                        <div class="message-avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="message-content">
+                            <p>Hello! I'm your AI shopping assistant. You can say things like:</p>
+                            <ul>
+                                <li>"Add two medium blue cotton shirts under ₹600"</li>
+                                <li>"Show me my cart"</li>
+                                <li>"Search for red dresses"</li>
+                                <li>"Remove the blue shirt"</li>
+                                <li>"Proceed to checkout"</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-input-container">
+                    <div class="input-wrapper">
+                        <input type="text" id="command-input" placeholder="Type your shopping command or click the mic to speak..." 
+                               onkeypress="handleKeyPress(event)">
+                        <button class="btn btn-voice-center" id="voice-btn" onclick="toggleVoiceRecognition()">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="sendCommand()">
+                            <i class="fas fa-paper-plane"></i> Send
+                        </button>
+                    </div>
+                    <div class="quick-commands">
+                        <button class="quick-cmd" onclick="sendQuickCommand('show me my cart')">View Cart</button>
+                        <button class="quick-cmd" onclick="sendQuickCommand('search for shirts')">Find Shirts</button>
+                        <button class="quick-cmd" onclick="sendQuickCommand('add a blue shirt')">Add Shirt</button>
+                        <button class="quick-cmd" onclick="sendQuickCommand('proceed to checkout')">Checkout</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Catalog -->
+            <div class="products-section">
+                <h3><i class="fas fa-store"></i> Available Products</h3>
+                <div class="products-grid" id="products-grid">
+                    <!-- Products will be loaded here -->
+                </div>
+            </div>
+        </main>
+
+        <!-- Shopping Cart Sidebar -->
+        <div class="cart-sidebar" id="cart-sidebar">
+            <div class="cart-header">
+                <h3><i class="fas fa-shopping-cart"></i> Shopping Cart</h3>
+                <button class="close-btn" onclick="toggleCart()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="cart-content" id="cart-content">
+                <div class="empty-cart">
+                    <i class="fas fa-shopping-cart"></i>
+                    <p>Your cart is empty</p>
+                </div>
+            </div>
+            <div class="cart-footer" id="cart-footer" style="display: none;">
+                <div class="cart-total">
+                    <strong>Total: ₹<span id="cart-total">0.00</span></strong>
+                </div>
+                <button class="btn btn-success btn-full" onclick="processCheckout()">
+                    <i class="fas fa-credit-card"></i> Checkout
+                </button>
+            </div>
+        </div>
+
+        <!-- NLP Analysis Panel -->
+        <div class="analysis-panel" id="analysis-panel">
+            <div class="analysis-header">
+                <h4><i class="fas fa-brain"></i> NLP Analysis</h4>
+                <button class="close-btn" onclick="toggleAnalysis()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="analysis-content" id="analysis-content">
+                <!-- Analysis results will appear here -->
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loading-overlay">
+            <div class="loading-spinner">
+                <i class="fas fa-robot fa-spin"></i>
+                <p>Processing your command...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Toast -->
+    <div class="toast" id="toast">
+        <div class="toast-content">
+            <i class="toast-icon"></i>
+            <span class="toast-message"></span>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
